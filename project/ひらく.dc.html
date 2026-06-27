@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:#EDE7DA;}
+  *,*::before,*::after{box-sizing:border-box;}
+  ::selection{background:#FBEAD2;}
+  @keyframes hk-fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes hk-pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+  @keyframes hk-bar{from{width:0}}
+  @keyframes hk-check{from{transform:scale(.4);opacity:0}60%{transform:scale(1.08)}to{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+  /* ── responsive (inline styles paint first; these override on narrow screens) ── */
+  @media (max-width:720px){
+    [data-r="pad"]{padding-left:16px !important;padding-right:16px !important;}
+    [data-r="pad-t"]{padding-top:34px !important;}
+    [data-r="hdr"]{padding:10px 14px !important;}
+    [data-r="hdr-left"]{gap:11px !important;}
+    [data-r="badge-txt"]{display:none !important;}
+    [data-r="badge"]{padding:5px 7px !important;}
+    [data-r="home-h1"]{font-size:25px !important;}
+    [data-r="card-row"]{flex-direction:column !important;}
+    [data-r="fit-col"]{width:100% !important;border-top:1px solid #F0E9DB;padding-top:14px;margin-top:4px;}
+    [data-r="search"]{flex-wrap:wrap !important;}
+    [data-r="search-btn"]{width:100% !important;}
+    [data-r="detail-card"]{padding:22px 18px !important;}
+    [data-r="basic-grid"]{grid-template-columns:1fr !important;}
+  }
+  @media (max-width:480px){
+    [data-r="school"]{display:none !important;}
+    [data-r="nav"]{gap:3px !important;}
+    [data-r="navbtn"]{padding:9px 11px !important;font-size:13.5px !important;}
+  }
+</style>
+</helmet>
+<div style="min-height:100vh;width:100%;display:flex;justify-content:center;background:#EDE7DA;font-family:'Zen Maru Gothic',system-ui,sans-serif;color:#1A2233;-webkit-font-smoothing:antialiased;">
+  <div style="width:100%;max-width:1180px;min-height:100vh;display:flex;flex-direction:column;background:#FAF8F3;box-shadow:0 0 0 1px rgba(26,34,51,.04),0 24px 64px rgba(26,34,51,.10);">
+
+    <!-- ===== Browser chrome ===== -->
+    <div style="display:flex;align-items:center;gap:14px;padding:10px 16px;background:#E7E0D2;border-bottom:1px solid #D4CBB8;flex-shrink:0;">
+      <div style="display:flex;gap:7px;flex-shrink:0;">
+        <span style="width:11px;height:11px;border-radius:50%;background:#E06C5E;display:block;"></span>
+        <span style="width:11px;height:11px;border-radius:50%;background:#E8B43C;display:block;"></span>
+        <span style="width:11px;height:11px;border-radius:50%;background:#5BAE6B;display:block;"></span>
+      </div>
+      <div style="flex:1;display:flex;align-items:center;gap:8px;background:#FAF8F3;border:1px solid #D4CBB8;border-radius:999px;padding:6px 14px;max-width:460px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 1112 0v2" stroke="#2E7D6B" stroke-width="2" stroke-linecap="round"/><rect x="4" y="10" width="16" height="10" rx="2.5" fill="#2E7D6B"/></svg>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4A5365;letter-spacing:.01em;">hiraku.okayama-c.ed.jp</span>
+      </div>
+      <span style="font-size:11px;color:#6E6452;font-family:'IBM Plex Mono',monospace;flex-shrink:0;">ChromeOS</span>
+    </div>
+
+    <!-- ===== App header (hidden on login) ===== -->
+    <sc-if value="{{ showChrome }}" hint-placeholder-val="{{ true }}">
+      <div data-r="hdr" style="position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;background:rgba(250,248,243,.92);backdrop-filter:blur(8px);border-bottom:1px solid #E4DCCC;flex-shrink:0;">
+        <div data-r="hdr-left" style="display:flex;align-items:center;gap:18px;min-width:0;">
+          <button type="button" onClick="{{ goHome }}" aria-label="ひらく ホームへ" style="display:flex;align-items:center;gap:10px;background:none;border:0;padding:6px;margin:-6px;cursor:pointer;border-radius:10px;" style-focus="outline:2px solid #0B5FB0;outline-offset:2px">
+            <span aria-hidden="true" style="display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#0B5FB0;color:#fff;font-weight:900;font-size:19px;">ひ</span>
+            <span style="font-weight:900;font-size:21px;letter-spacing:.04em;color:#1A2233;">ひらく</span>
+          </button>
+          <span data-r="badge" style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 7px;background:#FBEAD2;border:1px solid #EBC78C;border-radius:999px;">
+            <span aria-hidden="true" style="display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#B9720E;color:#fff;font-size:11px;font-weight:700;">認</span>
+            <span data-r="badge-txt" style="font-size:12.5px;font-weight:700;color:#7A4D08;letter-spacing:.01em;">岡山市教育委員会 公認</span>
+          </span>
+        </div>
+        <div data-r="nav" style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" data-r="navbtn" onClick="{{ goHome }}" style="background:{{ homeBg }};border:0;padding:9px 15px;border-radius:9px;font-family:inherit;font-size:14.5px;font-weight:700;color:{{ homeFg }};cursor:pointer;" style-focus="outline:2px solid #0B5FB0;outline-offset:2px">さがす</button>
+          <button type="button" data-r="navbtn" onClick="{{ goHistory }}" style="background:{{ histBg }};border:0;padding:9px 15px;border-radius:9px;font-family:inherit;font-size:14.5px;font-weight:700;color:{{ histFg }};cursor:pointer;" style-focus="outline:2px solid #0B5FB0;outline-offset:2px">これまでの連携</button>
+          <span data-r="school" style="display:flex;align-items:center;gap:8px;margin-left:6px;padding-left:12px;border-left:1px solid #E4DCCC;">
+            <span aria-hidden="true" style="display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#E4F1ED;color:#2E7D6B;font-weight:700;font-size:13px;">旭東</span>
+            <span style="font-size:13px;font-weight:500;color:#4A5365;line-height:1.3;">岡山市立<br>旭東小学校</span>
+          </span>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ===== Screen body ===== -->
+    <div style="flex:1;display:flex;flex-direction:column;">
+
+      <!-- ---------- LOGIN ---------- -->
+      <sc-if value="{{ showLogin }}" hint-placeholder-val="{{ true }}">
+        <div data-r="pad" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;background:radial-gradient(120% 80% at 50% -10%, #FFF6E7 0%, #FAF8F3 60%);">
+          <div style="width:100%;max-width:440px;animation:hk-fade .5s cubic-bezier(.22,1,.36,1) both;">
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:26px;">
+              <span aria-hidden="true" style="display:grid;place-items:center;width:62px;height:62px;border-radius:20px;background:#0B5FB0;color:#fff;font-weight:900;font-size:34px;box-shadow:0 8px 22px rgba(11,95,176,.28);margin-bottom:16px;">ひ</span>
+              <h1 style="margin:0;font-size:34px;font-weight:900;letter-spacing:.05em;color:#1A2233;">ひらく</h1>
+              <p style="margin:8px 0 0;font-size:15px;color:#4A5365;line-height:1.7;">授業のテーマに合う、地域の連携先を見つける。<br>岡山市の先生のためのサービスです。</p>
+            </div>
+
+            <div style="background:#fff;border:1px solid #E4DCCC;border-radius:20px;padding:28px 26px;box-shadow:0 1px 2px rgba(26,34,51,.04),0 12px 40px rgba(26,34,51,.07);">
+              <span style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 7px;background:#FBEAD2;border:1px solid #EBC78C;border-radius:999px;margin-bottom:18px;">
+                <span aria-hidden="true" style="display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#B9720E;color:#fff;font-size:11px;font-weight:700;">認</span>
+                <span style="font-size:12.5px;font-weight:700;color:#7A4D08;">岡山市教育委員会 公認システム</span>
+              </span>
+
+              <button type="button" onClick="{{ goHome }}" style="width:100%;display:flex;align-items:center;justify-content:center;gap:11px;padding:15px;background:#0B5FB0;border:0;border-radius:12px;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(11,95,176,.26);transition:filter .12s,transform .12s;" style-hover="filter:brightness(1.06)" style-active="transform:scale(.985)" style-focus="outline:2px solid #094E91;outline-offset:3px">
+                <span aria-hidden="true" style="display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#fff;color:#0B5FB0;font-weight:900;font-size:14px;">G</span>
+                岡山市のアカウントでログイン
+              </button>
+              <p style="margin:12px 0 0;font-size:12.5px;color:#5E6675;text-align:center;line-height:1.6;">学校で使っている Google Workspace のアカウントで入れます。<br>新しいパスワードは要りません。</p>
+
+              <div style="display:flex;gap:10px;margin-top:20px;padding:13px 14px;background:#F4EEE3;border-radius:12px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" fill="#2E7D6B"/><path d="M9 12l2 2 4-4.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <p style="margin:0;font-size:12.5px;color:#3D4658;line-height:1.6;">このシステムでは<strong style="font-weight:700;color:#1A2233;">個人情報は扱いません</strong>。登録されているのは企業・団体の情報だけです。</p>
+              </div>
+            </div>
+            <p style="margin:18px 0 0;text-align:center;font-size:11.5px;color:#6E6452;font-family:'IBM Plex Mono',monospace;">提供元：岡山市教育委員会　実証フェーズ ver.0.9</p>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ---------- HOME ---------- -->
+      <sc-if value="{{ showHome }}" hint-placeholder-val="{{ true }}">
+        <div data-r="pad pad-t" style="flex:1;display:flex;flex-direction:column;align-items:center;padding:52px 24px 40px;">
+          <div style="width:100%;max-width:760px;animation:hk-fade .45s cubic-bezier(.22,1,.36,1) both;">
+            <div style="text-align:center;margin-bottom:30px;">
+              <p style="margin:0 0 14px;font-size:14px;font-weight:700;color:#2E7D6B;letter-spacing:.02em;">前年と同じでなくて、だいじょうぶ。</p>
+              <h1 data-r="home-h1" style="margin:0;font-size:32px;font-weight:900;line-height:1.45;letter-spacing:.01em;color:#1A2233;text-wrap:balance;">授業のテーマを入れると、<br>合う連携先が<span style="color:#0B5FB0;">理由つき</span>で見つかります。</h1>
+              <p style="margin:14px 0 0;font-size:15px;color:#4A5365;line-height:1.7;">さがすのは検索窓ひとつから。気になる候補は、まずお気に入りに入れるだけでもOKです。</p>
+            </div>
+
+            <form onSubmit="{{ submitSearch }}" data-r="search" style="background:#fff;border:1px solid #E4DCCC;border-radius:18px;padding:10px;box-shadow:0 2px 4px rgba(26,34,51,.04),0 14px 40px rgba(26,34,51,.08);display:flex;gap:10px;align-items:center;">
+              <label for="theme-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">授業のテーマ</label>
+              <span aria-hidden="true" style="padding-left:12px;display:flex;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#8F8674" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="#8F8674" stroke-width="2" stroke-linecap="round"/></svg></span>
+              <input id="theme-input" type="text" value="{{ query }}" onInput="{{ onQuery }}" placeholder="例：&quot;働く&quot;ってどういうこと？" style="flex:1;min-width:140px;border:0;outline:none;background:transparent;font-family:inherit;font-size:17px;color:#1A2233;padding:12px 4px;" />
+              <button type="submit" data-r="search-btn" style="flex-shrink:0;padding:14px 24px;background:#0B5FB0;border:0;border-radius:12px;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(11,95,176,.24);transition:filter .12s,transform .12s;" style-hover="filter:brightness(1.06)" style-active="transform:scale(.97)" style-focus="outline:2px solid #094E91;outline-offset:3px">連携先をさがす</button>
+            </form>
+
+            <div style="margin-top:26px;">
+              <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:#5E6675;letter-spacing:.02em;">よく選ばれるテーマ</p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <sc-for list="{{ chips }}" as="chip" hint-placeholder-count="6">
+                  <button type="button" onClick="{{ chip.pick }}" style="display:inline-flex;align-items:center;gap:8px;padding:11px 16px;background:#fff;border:1px solid #E0D7C5;border-radius:999px;font-family:inherit;font-size:14.5px;font-weight:500;color:#2D3648;cursor:pointer;transition:background .15s,border-color .15s,transform .12s;" style-hover="background:#FBEAD2;border-color:#EBC78C" style-active="transform:scale(.97)" style-focus="outline:2px solid #0B5FB0;outline-offset:2px">
+                    <span aria-hidden="true" style="font-size:15px;">{{ chip.icon }}</span>{{ chip.label }}
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:11px;margin-top:34px;padding:16px 18px;background:#F4EEE3;border:1px solid #ECE3D2;border-radius:14px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" fill="#2E7D6B"/><path d="M9 12l2 2 4-4.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <p style="margin:0;font-size:13px;color:#3D4658;line-height:1.7;"><strong style="font-weight:700;color:#1A2233;">安心してお使いいただけます。</strong>　岡山市教育委員会が運営する公認のしくみです。掲載しているのは企業・団体の情報だけで、先生やお子さんの個人情報は扱いません。</p>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ---------- RESULTS ---------- -->
+      <sc-if value="{{ showResults }}" hint-placeholder-val="{{ true }}">
+        <div data-r="pad" style="flex:1;padding:32px 28px 48px;">
+          <div style="max-width:880px;margin:0 auto;">
+            <button type="button" onClick="{{ goHome }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 4px;margin:0 0 14px -4px;font-family:inherit;font-size:13.5px;font-weight:700;color:#0B5FB0;cursor:pointer;border-radius:8px;" style-focus="outline:2px solid #0B5FB0;outline-offset:2px"><span aria-hidden="true">←</span>テーマを変える</button>
+
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <p style="margin:0 0 5px;font-size:13px;font-weight:700;color:#5E6675;">このテーマに合う連携先</p>
+                <h1 style="margin:0;font-size:25px;font-weight:900;letter-spacing:.01em;color:#1A2233;">「{{ currentTheme }}」</h1>
+              </div>
+              <p style="margin:0;font-size:13.5px;color:#4A5365;"><span style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:#1A2233;">{{ resultCount }}</span> 件の候補が見つかりました</p>
+            </div>
+            <p style="margin:0 0 22px;font-size:13px;color:#5E6675;line-height:1.6;">適合度の高い順にならんでいます。それぞれに<strong style="color:#7A4D08;font-weight:700;">「合う理由」</strong>を添えました。気になる候補から見てみてください。</p>
+
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <sc-for list="{{ results }}" as="c" hint-placeholder-count="4">
+                <button type="button" onClick="{{ c.open }}" style="display:block;width:100%;text-align:left;background:#fff;border:1px solid #E4DCCC;border-radius:18px;padding:22px 24px;cursor:pointer;font-family:inherit;box-shadow:0 1px 2px rgba(26,34,51,.03),0 6px 20px rgba(26,34,51,.05);transition:transform .14s,box-shadow .2s,border-color .2s;animation:hk-fade .45s cubic-bezier(.22,1,.36,1) both;" style-hover="transform:translateY(-2px);box-shadow:0 4px 10px rgba(26,34,51,.06),0 16px 36px rgba(26,34,51,.10);border-color:#D4CBB8" style-focus="outline:2px solid #0B5FB0;outline-offset:2px">
+                  <div data-r="card-row" style="display:flex;justify-content:space-between;gap:18px;">
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px;flex-wrap:wrap;">
+                        <span style="padding:3px 9px;background:#E4F1ED;border-radius:6px;font-size:11.5px;font-weight:700;color:#256355;">{{ c.category }}</span>
+                        <span style="font-size:12.5px;color:#5E6675;">{{ c.area }}</span>
+                      </div>
+                      <h2 style="margin:0 0 14px;font-size:21px;font-weight:900;letter-spacing:.01em;color:#1A2233;">{{ c.name }}</h2>
+
+                      <!-- ★ SIGNATURE: 合う理由 -->
+                      <div style="background:#FCF3E3;border:1px solid #F0DEBC;border-radius:13px;padding:13px 15px;margin-bottom:14px;">
+                        <span style="display:inline-flex;align-items:center;gap:6px;margin-bottom:6px;">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.5 6.5L21 9l-5 4.2L17.5 20 12 16.3 6.5 20 8 13.2 3 9l6.5-.5L12 2z" fill="#E8911C"/></svg>
+                          <span style="font-size:11.5px;font-weight:700;color:#7A4D08;letter-spacing:.02em;">あなたの授業に合う理由</span>
+                        </span>
+                        <p style="margin:0;font-size:14.5px;font-weight:500;line-height:1.7;color:#3D3322;">{{ c.reason }}</p>
+                      </div>
+
+                      <div style="display:flex;flex-wrap:wrap;gap:7px 14px;font-size:12.5px;color:#4A5365;">
+                        <span>実施形態：<strong style="font-weight:700;color:#1A2233;">{{ c.format }}</strong></span>
+                        <span style="font-family:'IBM Plex Mono',monospace;color:#6E6452;">更新 {{ c.updated }}</span>
+                      </div>
+                    </div>
+
+                    <!-- 適合度 -->
+                    <div data-r="fit-col" style="flex-shrink:0;width:152px;display:flex;flex-direction:column;align-items:flex-start;">
+                      <span style="font-size:11.5px;font-weight:700;color:#5E6675;">テーマとの適合度</span>
+                      <div style="display:flex;align-items:baseline;gap:5px;margin:2px 0 3px;">
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:32px;font-weight:600;color:#B9720E;line-height:1;">{{ c.fit }}</span>
+                        <span style="font-size:14px;font-weight:600;color:#B9720E;">%</span>
+                        <span style="margin-left:4px;padding:2px 8px;background:#FBEAD2;border-radius:6px;font-size:11.5px;font-weight:700;color:#7A4D08;">{{ c.fitWord }}</span>
+                      </div>
+                      <div role="img" aria-label="{{ c.fitAria }}" style="width:100%;max-width:220px;height:9px;border-radius:999px;background:#EFE7D7;overflow:hidden;">
+                        <span style="display:block;height:100%;width:{{ c.fitPct }};border-radius:999px;background:linear-gradient(90deg,#E8911C,#D98014);animation:hk-bar 1s cubic-bezier(.22,1,.36,1) both;"></span>
+                      </div>
+                      <span style="margin-top:14px;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#0B5FB0;">詳しく見る<span aria-hidden="true">→</span></span>
+                    </div>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+
+            <div style="margin-top:24px;padding:18px 20px;background:#F4EEE3;border:1px dashed #D6CBB5;border-radius:14px;text-align:center;">
+              <p style="margin:0;font-size:13px;color:#3D4658;line-height:1.7;">ぴったりが見つからないときは、テーマを少し変えてみてください。<br>「働く」「ものづくり」「地域の人」など、短い言葉のほうが見つかりやすいです。</p>
+            </div>
+            <p style="margin:18px 0 0;text-align:center;font-size:11.5px;color:#6E6452;font-family:'IBM Plex Mono',monospace;">情報の提供元：岡山市教育委員会　各社が登録した内容を掲載しています</p>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ---------- DETAIL ---------- -->
+      <sc-if value="{{ showDetail }}" hint-placeholder-val="{{ true }}">
+        <div data-r="pad" style="flex:1;padding:32px 28px 48px;">
+          <div style="max-width:760px;margin:0 auto;animation:hk-fade .4s cubic-bezier(.22,1,.36,1) both;">
+            <button type="button" onClick="{{ goResults }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 4px;margin:0 0 16px -4px;font-family:inherit;font-size:13.5px;font-weight:700;color:#0B5FB0;cursor:pointer;border-radius:8px;" style-focus="outline:2px solid #0B5FB0;outline-offset:2px"><span aria-hidden="true">←</span>候補一覧にもどる</button>
+
+            <div data-r="detail-card" style="background:#fff;border:1px solid #E4DCCC;border-radius:20px;padding:30px;box-shadow:0 2px 4px rgba(26,34,51,.04),0 14px 40px rgba(26,34,51,.07);">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap;">
+                <span style="padding:3px 10px;background:#E4F1ED;border-radius:6px;font-size:12px;font-weight:700;color:#256355;">{{ sel.category }}</span>
+                <span style="font-size:13px;color:#5E6675;">{{ sel.area }}</span>
+              </div>
+              <h1 style="margin:0 0 6px;font-size:28px;font-weight:900;letter-spacing:.01em;color:#1A2233;">{{ sel.name }}</h1>
+
+              <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:stretch;margin:18px 0 6px;">
+                <div style="flex:1;min-width:240px;background:#FCF3E3;border:1px solid #F0DEBC;border-radius:15px;padding:16px 18px;">
+                  <span style="display:inline-flex;align-items:center;gap:6px;margin-bottom:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.5 6.5L21 9l-5 4.2L17.5 20 12 16.3 6.5 20 8 13.2 3 9l6.5-.5L12 2z" fill="#E8911C"/></svg>
+                    <span style="font-size:12px;font-weight:700;color:#7A4D08;letter-spacing:.02em;">あなたの授業に合う理由</span>
+                  </span>
+                  <p style="margin:0;font-size:15.5px;font-weight:500;line-height:1.75;color:#3D3322;">{{ sel.reason }}</p>
+                </div>
+                <div style="flex-shrink:0;width:160px;display:flex;flex-direction:column;justify-content:center;background:#F8F2E8;border:1px solid #ECE3D2;border-radius:15px;padding:16px;">
+                  <span style="font-size:11.5px;font-weight:700;color:#5E6675;">テーマとの適合度</span>
+                  <div style="display:flex;align-items:baseline;gap:4px;margin:3px 0 6px;">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:36px;font-weight:600;color:#B9720E;line-height:1;">{{ sel.fit }}</span>
+                    <span style="font-size:15px;font-weight:600;color:#B9720E;">%</span>
+                  </div>
+                  <div role="img" aria-label="{{ sel.fitAria }}" style="width:100%;height:9px;border-radius:999px;background:#EFE7D7;overflow:hidden;margin-bottom:7px;">
+                    <span style="display:block;height:100%;width:{{ sel.fitPct }};border-radius:999px;background:linear-gradient(90deg,#E8911C,#D98014);animation:hk-bar 1s cubic-bezier(.22,1,.36,1) both;"></span>
+                  </div>
+                  <span style="font-size:12.5px;font-weight:700;color:#7A4D08;">{{ sel.fitWord }}</span>
+                </div>
+              </div>
+
+              <hr style="border:0;border-top:1px solid #ECE3D2;margin:22px 0;" />
+
+              <h2 style="margin:0 0 12px;font-size:16px;font-weight:700;color:#1A2233;">プログラム例</h2>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px;">
+                <sc-for list="{{ sel.programs }}" as="p" hint-placeholder-count="2">
+                  <div style="display:flex;gap:12px;align-items:flex-start;padding:13px 15px;background:#FAF8F3;border:1px solid #ECE3D2;border-radius:12px;">
+                    <span aria-hidden="true" style="flex-shrink:0;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#E4F1ED;color:#2E7D6B;font-size:13px;">●</span>
+                    <div>
+                      <p style="margin:0;font-size:14.5px;font-weight:700;color:#1A2233;">{{ p.title }}</p>
+                      <p style="margin:3px 0 0;font-size:13px;color:#4A5365;line-height:1.6;">{{ p.detail }}</p>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+
+              <h2 style="margin:0 0 12px;font-size:16px;font-weight:700;color:#1A2233;">基本情報</h2>
+              <div data-r="basic-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#ECE3D2;border:1px solid #ECE3D2;border-radius:12px;overflow:hidden;margin-bottom:8px;">
+                <div style="background:#fff;padding:13px 15px;"><p style="margin:0 0 4px;font-size:11.5px;font-weight:700;color:#5E6675;">対応テーマ</p><p style="margin:0;font-size:13.5px;color:#1A2233;line-height:1.6;">{{ sel.themesText }}</p></div>
+                <div style="background:#fff;padding:13px 15px;"><p style="margin:0 0 4px;font-size:11.5px;font-weight:700;color:#5E6675;">エリア</p><p style="margin:0;font-size:13.5px;color:#1A2233;">{{ sel.area }}</p></div>
+                <div style="background:#fff;padding:13px 15px;"><p style="margin:0 0 4px;font-size:11.5px;font-weight:700;color:#5E6675;">実施形態</p><p style="margin:0;font-size:13.5px;color:#1A2233;">{{ sel.format }}</p></div>
+                <div style="background:#fff;padding:13px 15px;"><p style="margin:0 0 4px;font-size:11.5px;font-weight:700;color:#5E6675;">情報の更新日</p><p style="margin:0;font-size:13.5px;color:#1A2233;font-family:'IBM Plex Mono',monospace;">{{ sel.updated }}</p></div>
+              </div>
+              <p style="margin:0;font-size:11.5px;color:#6E6452;font-family:'IBM Plex Mono',monospace;">提供元：岡山市教育委員会　／　この内容は {{ sel.name }} が登録したものです</p>
+            </div>
+
+            <div style="position:sticky;bottom:0;margin-top:18px;padding:16px;background:rgba(250,248,243,.94);backdrop-filter:blur(6px);border:1px solid #E4DCCC;border-radius:16px;box-shadow:0 -2px 20px rgba(26,34,51,.06);">
+              <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <button type="button" onClick="{{ toggleFav }}" aria-pressed="{{ sel.favStr }}" style="flex:1;min-width:160px;display:flex;align-items:center;justify-content:center;gap:9px;padding:15px;background:{{ favBg }};border:1.5px solid {{ favBorder }};border-radius:13px;font-family:inherit;font-size:15.5px;font-weight:700;color:{{ favFg }};cursor:pointer;transition:background .15s,transform .12s;" style-active="transform:scale(.985)" style-focus="outline:2px solid #0B5FB0;outline-offset:2px">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="{{ favIconFill }}" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3 1.2 4 2.5 1-1.3 2-2.5 4-2.5 3.5 0 5 3.5 3.5 6.5C19 16.5 12 21 12 21z" stroke="{{ favStroke }}" stroke-width="1.7"/></svg>
+                  {{ favLabel }}
+                </button>
+                <button type="button" onClick="{{ goRequest }}" style="flex:2;min-width:200px;display:flex;align-items:center;justify-content:center;gap:9px;padding:15px;background:#0B5FB0;border:0;border-radius:13px;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(11,95,176,.26);transition:filter .12s,transform .12s;" style-hover="filter:brightness(1.06)" style-active="transform:scale(.985)" style-focus="outline:2px solid #094E91;outline-offset:3px">問い合わせる</button>
+              </div>
+              <p style="margin:11px 0 0;text-align:center;font-size:12.5px;color:#5E6675;line-height:1.6;">まずはお気に入りだけでもOK。問い合わせは後からでも送れます。</p>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ---------- REQUEST ---------- -->
+      <sc-if value="{{ showRequest }}" hint-placeholder-val="{{ true }}">
+        <div data-r="pad" style="flex:1;padding:32px 28px 48px;">
+          <div style="max-width:680px;margin:0 auto;animation:hk-fade .4s cubic-bezier(.22,1,.36,1) both;">
+            <button type="button" onClick="{{ goDetail }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 4px;margin:0 0 16px -4px;font-family:inherit;font-size:13.5px;font-weight:700;color:#0B5FB0;cursor:pointer;border-radius:8px;" style-focus="outline:2px solid #0B5FB0;outline-offset:2px"><span aria-hidden="true">←</span>もどる</button>
+
+            <h1 style="margin:0 0 4px;font-size:24px;font-weight:900;color:#1A2233;">{{ sel.name }} に問い合わせる</h1>
+            <p style="margin:0 0 24px;font-size:14px;color:#4A5365;line-height:1.7;">候補日をえらんで、下書きを確認したら送るだけ。むずかしい文章を考える必要はありません。</p>
+
+            <div style="background:#fff;border:1px solid #E4DCCC;border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:0 1px 2px rgba(26,34,51,.03),0 8px 24px rgba(26,34,51,.05);">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                <span aria-hidden="true" style="display:grid;place-items:center;width:24px;height:24px;border-radius:999px;background:#0B5FB0;color:#fff;font-size:13px;font-weight:700;font-family:'IBM Plex Mono',monospace;">1</span>
+                <h2 style="margin:0;font-size:16.5px;font-weight:700;color:#1A2233;">候補日をえらぶ <span style="font-size:12.5px;font-weight:500;color:#5E6675;">（いくつ選んでもOK）</span></h2>
+              </div>
+              <p style="margin:0 0 14px 34px;font-size:13px;color:#5E6675;">先方が調整しやすいよう、2つ以上えらぶのがおすすめです。</p>
+              <div style="display:flex;flex-direction:column;gap:9px;">
+                <sc-for list="{{ dates }}" as="d" hint-placeholder-count="4">
+                  <button type="button" onClick="{{ d.toggle }}" aria-pressed="{{ d.selStr }}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 15px;background:{{ d.bg }};border:1.5px solid {{ d.border }};border-radius:12px;font-family:inherit;cursor:pointer;transition:background .14s,border-color .14s;" style-focus="outline:2px solid #0B5FB0;outline-offset:2px">
+                    <span aria-hidden="true" style="flex-shrink:0;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:{{ d.boxBg }};border:1.5px solid {{ d.boxBorder }};color:#fff;font-size:13px;">{{ d.check }}</span>
+                    <span style="font-size:14.5px;font-weight:700;color:#1A2233;font-family:'IBM Plex Mono',monospace;">{{ d.date }}</span>
+                    <span style="font-size:13.5px;color:#4A5365;">{{ d.slot }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="background:#fff;border:1px solid #E4DCCC;border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:0 1px 2px rgba(26,34,51,.03),0 8px 24px rgba(26,34,51,.05);">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                <span aria-hidden="true" style="display:grid;place-items:center;width:24px;height:24px;border-radius:999px;background:#0B5FB0;color:#fff;font-size:13px;font-weight:700;font-family:'IBM Plex Mono',monospace;">2</span>
+                <h2 style="margin:0;font-size:16.5px;font-weight:700;color:#1A2233;">依頼文を確認する</h2>
+              </div>
+              <p style="margin:0 0 14px 34px;font-size:13px;color:#5E6675;">下書きを用意しました。そのまま送っても、書き直してもOKです。</p>
+              <label for="draft-area" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">依頼文</label>
+              <textarea id="draft-area" value="{{ draft }}" onInput="{{ onDraft }}" rows="9" style="width:100%;border:1.5px solid #C9C0AF;border-radius:12px;padding:14px 16px;font-family:inherit;font-size:14.5px;line-height:1.85;color:#1A2233;background:#FDFCF9;resize:vertical;" style-focus="outline:2px solid #0B5FB0;outline-offset:1px;border-color:#0B5FB0"></textarea>
+            </div>
+
+            <div style="display:flex;gap:11px;padding:14px 16px;background:#F4EEE3;border-radius:13px;margin-bottom:20px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="9" stroke="#2E7D6B" stroke-width="1.8"/><path d="M12 11v5M12 8h.01" stroke="#2E7D6B" stroke-width="2" stroke-linecap="round"/></svg>
+              <p style="margin:0;font-size:12.5px;color:#3D4658;line-height:1.7;">送信すると、相手にメールでお知らせが届きます。このやりとりは<strong style="font-weight:700;color:#1A2233;">学校の記録として残る</strong>ので、担当が代わっても引き継げます。郵送やWord文書は要りません。</p>
+            </div>
+
+            <button type="button" onClick="{{ sendRequest }}" style="width:100%;padding:16px;background:#0B5FB0;border:0;border-radius:13px;color:#fff;font-family:inherit;font-size:16.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(11,95,176,.26);transition:filter .12s,transform .12s;" style-hover="filter:brightness(1.06)" style-active="transform:scale(.99)" style-focus="outline:2px solid #094E91;outline-offset:3px">この内容で問い合わせを送る</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ---------- SENT ---------- -->
+      <sc-if value="{{ showSent }}" hint-placeholder-val="{{ true }}">
+        <div data-r="pad" style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px;">
+          <div style="width:100%;max-width:520px;text-align:center;animation:hk-fade .45s cubic-bezier(.22,1,.36,1) both;">
+            <span aria-hidden="true" style="display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#E4F1ED;margin:0 auto 22px;animation:hk-check .5s cubic-bezier(.34,1.56,.64,1) both;">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="#2E7D6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h1 style="margin:0 0 12px;font-size:28px;font-weight:900;color:#1A2233;">問い合わせを送りました</h1>
+            <p style="margin:0 0 26px;font-size:15px;color:#4A5365;line-height:1.8;">{{ sel.name }} にお知らせが届きました。<br>お返事を待ちましょう。最初の一歩、おつかれさまでした。</p>
+
+            <div style="text-align:left;background:#fff;border:1px solid #E4DCCC;border-radius:16px;padding:22px 24px;box-shadow:0 1px 2px rgba(26,34,51,.03),0 10px 30px rgba(26,34,51,.06);margin-bottom:24px;">
+              <div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F0E9DB;"><span style="font-size:13px;color:#5E6675;">連携先</span><span style="font-size:13.5px;font-weight:700;color:#1A2233;text-align:right;">{{ sel.name }}</span></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F0E9DB;"><span style="font-size:13px;color:#5E6675;">授業テーマ</span><span style="font-size:13.5px;font-weight:500;color:#1A2233;text-align:right;">{{ currentTheme }}</span></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #F0E9DB;"><span style="font-size:13px;color:#5E6675;">送信日</span><span style="font-size:13.5px;font-weight:500;color:#1A2233;font-family:'IBM Plex Mono',monospace;">{{ today }}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;"><span style="font-size:13px;color:#5E6675;">状態</span><span style="display:inline-flex;align-items:center;gap:6px;padding:3px 11px;background:#FBEAD2;border-radius:999px;font-size:12.5px;font-weight:700;color:#7A4D08;"><span aria-hidden="true">●</span>お返事まち</span></div>
+            </div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button type="button" onClick="{{ goHistory }}" style="flex:1;min-width:180px;padding:15px;background:#0B5FB0;border:0;border-radius:13px;color:#fff;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(11,95,176,.24);transition:filter .12s,transform .12s;" style-hover="filter:brightness(1.06)" style-active="transform:scale(.985)" style-focus="outline:2px solid #094E91;outline-offset:3px">これまでの連携を見る</button>
+              <button type="button" onClick="{{ goHome }}" style="flex:1;min-width:140px;padding:15px;background:#fff;border:1.5px solid #C9C0AF;border-radius:13px;color:#1A2233;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;transition:background .15s,transform .12s;" style-hover="background:#F4EEE3" style-active="transform:scale(.985)" style-focus="outline:2px solid #0B5FB0;outline-offset:2px">ホームにもどる</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ---------- HISTORY ---------- -->
+      <sc-if value="{{ showHistory }}" hint-placeholder-val="{{ true }}">
+        <div data-r="pad" style="flex:1;padding:32px 28px 48px;">
+          <div style="max-width:840px;margin:0 auto;animation:hk-fade .4s cubic-bezier(.22,1,.36,1) both;">
+            <h1 style="margin:0 0 6px;font-size:25px;font-weight:900;color:#1A2233;">これまでの連携</h1>
+            <p style="margin:0 0 24px;font-size:14px;color:#4A5365;line-height:1.7;">学校に残る記録です。担当の先生が代わっても、ここを見ればこれまでのやりとりが分かります。</p>
+
+            <div style="display:flex;flex-direction:column;gap:13px;">
+              <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+                <div style="display:flex;gap:18px;align-items:center;background:#fff;border:1px solid #E4DCCC;border-radius:15px;padding:18px 22px;flex-wrap:wrap;box-shadow:0 1px 2px rgba(26,34,51,.03),0 5px 16px rgba(26,34,51,.04);">
+                  <div style="flex:1;min-width:200px;">
+                    <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px;flex-wrap:wrap;">
+                      <span style="padding:3px 9px;background:#E4F1ED;border-radius:6px;font-size:11px;font-weight:700;color:#256355;">{{ h.theme }}</span>
+                      <span style="font-size:12px;color:#6E6452;font-family:'IBM Plex Mono',monospace;">{{ h.date }}</span>
+                    </div>
+                    <p style="margin:0;font-size:17px;font-weight:900;color:#1A2233;">{{ h.name }}</p>
+                    <p style="margin:4px 0 0;font-size:13px;color:#5E6675;">{{ h.note }}</p>
+                  </div>
+                  <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 13px;background:{{ h.statusBg }};border-radius:999px;font-size:12.5px;font-weight:700;color:{{ h.statusFg }};flex-shrink:0;"><span aria-hidden="true">{{ h.statusIcon }}</span>{{ h.status }}</span>
+                </div>
+              </sc-for>
+            </div>
+
+            <p style="margin:22px 0 0;text-align:center;font-size:11.5px;color:#6E6452;font-family:'IBM Plex Mono',monospace;">記録の保管：岡山市教育委員会　／　個人情報は含まれません</p>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+
+    <!-- ===== Footer ===== -->
+    <sc-if value="{{ showChrome }}" hint-placeholder-val="{{ true }}">
+      <div data-r="pad" style="flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 28px;background:#F4EEE3;border-top:1px solid #E4DCCC;flex-wrap:wrap;">
+        <span style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#5E6675;">
+          <span aria-hidden="true" style="display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#B9720E;color:#fff;font-size:10px;font-weight:700;">認</span>
+          岡山市教育委員会 公認システム「ひらく」
+        </span>
+        <span style="font-size:11.5px;color:#6E6452;line-height:1.6;">このシステムでは個人情報を扱いません。掲載しているのは企業・団体の情報だけです。</span>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1180,&quot;height&quot;:820}}">
+class Component extends DCLogic {
+  state = {
+    screen: 'login',
+    query: '',
+    theme: '"働く"ってどういうこと？',
+    selectedId: 'yamate',
+    favorites: ['setouchi'],
+    pickedDates: ['d2'],
+    draft: '',
+    sent: false,
+  };
+
+  allChips = [
+    { id:'bousai', icon:'🛟', label:'地域の防災' },
+    { id:'nougyou', icon:'🌾', label:'農業と食' },
+    { id:'hataraku', icon:'🛠️', label:'"働く"ってどういうこと？' },
+    { id:'rekishi', icon:'🏯', label:'まちの歴史' },
+    { id:'kankyou', icon:'🌊', label:'川と海の環境' },
+    { id:'fukushi', icon:'🤝', label:'福祉とまちづくり' },
+  ];
+
+  companies = [
+    { id:'yamate', name:'ヤマテ精機 株式会社', category:'ものづくり', fit:94, area:'岡山市北区',
+      reason:'“働く”を、地域のものづくりの現場から学べます。工場見学と、若手社員による出張授業の両方に対応しています。',
+      themes:['"働く"を知る','ものづくり','キャリア教育'],
+      format:'来校・受入の両方', updated:'2025-05-12',
+      programs:[
+        { title:'工場見学「ものができるまで」', detail:'製造ラインを見学（所要約2時間）。安全に配慮し、低学年でも参加できます。' },
+        { title:'出張授業「わたしの仕事」', detail:'若手社員が教室で仕事のやりがいを話します（45分・1コマ）。' },
+      ] },
+    { id:'shinkin', name:'おかやま未来信用組合', category:'金融', fit:88, area:'岡山市内全域',
+      reason:'お金と仕事のつながりを、地域の金融の視点でやさしく。低学年向けの教材も用意があります。',
+      themes:['"働く"を知る','お金と暮らし','地域経済'],
+      format:'来校（出張授業）', updated:'2025-04-28',
+      programs:[
+        { title:'出張授業「はたらくとお金」', detail:'仕事とお金のつながりを、すごろく教材で学びます（45分）。' },
+        { title:'職場たんけん', detail:'窓口や金庫の裏側を見学できます（中学年〜）。' },
+      ] },
+    { id:'setouchi', name:'NPO法人 せとうちキャリアラボ', category:'キャリア支援', fit:85, area:'岡山市・倉敷市',
+      reason:'いろいろな職業の大人と出会えるワークショップ形式。“働く”の多様さを、子どもが自分の言葉で考えられます。',
+      themes:['"働く"を知る','多様な大人との出会い','探究学習'],
+      format:'来校（複数名で実施）', updated:'2025-05-03',
+      programs:[
+        { title:'おしごとインタビュー', detail:'様々な職業の大人に子どもが質問します（2コマ）。' },
+        { title:'未来の名刺づくり', detail:'なりたい自分を名刺にして発表します（1コマ）。' },
+      ] },
+    { id:'maruzen', name:'マルゼンフードサービス', category:'食品・小売', fit:78, area:'岡山市南区',
+      reason:'身近なスーパーの裏側から“働く”を体感。商品が店頭に並ぶまでの仕事を見学できます。',
+      themes:['"働く"を知る','食と流通','地域のお店'],
+      format:'受入（店舗見学）', updated:'2025-03-19',
+      programs:[
+        { title:'バックヤード見学', detail:'品出し・値付けなど店の裏側を見学します（90分）。' },
+        { title:'お店の人にきいてみよう', detail:'店長へのインタビュー時間つき。' },
+      ] },
+  ];
+
+  dateOptions = [
+    { id:'d1', date:'6月18日(水)', slot:'3・4限' },
+    { id:'d2', date:'6月20日(金)', slot:'5限' },
+    { id:'d3', date:'6月25日(水)', slot:'2限' },
+    { id:'d4', date:'7月 2日(水)', slot:'5・6限' },
+  ];
+
+  baseHistory = [
+    { id:'h1', name:'ヤマテ精機 株式会社', theme:'ものづくり', date:'2024-11-08', status:'連携済み', note:'5年2組・工場見学を実施。次年度も継続予定。', kind:'done' },
+    { id:'h2', name:'岡山市消防局 出前講座', theme:'地域の防災', date:'2024-09-30', status:'連携済み', note:'4年生・防災教室を実施しました。', kind:'done' },
+    { id:'h3', name:'みなみ農園', theme:'農業と食', date:'2024-06-14', status:'連携済み', note:'3年生・田植え体験でお世話になりました。', kind:'done' },
+  ];
+
+  fitWord(f){ return f>=90?'とても高い':(f>=80?'高い':'高め'); }
+  today(){ return '2025-06-11'; }
+
+  buildDraft(c){
+    return c.name+' ご担当者さま\n\nはじめてご連絡いたします。岡山市立旭東小学校でございます。\n\n「'+this.state.theme+'」をテーマにした授業で、貴団体のお力をお借りできないかと考え、ご連絡いたしました。子どもたちに、地域で働く方々の姿を直接見せたいと思っています。\n\n候補日は、この依頼に添えた日程のとおりです。実施の可否や内容について、一度ご相談させていただけますとうれしいです。\n\nご検討のほど、どうぞよろしくお願いいたします。\n\n岡山市立旭東小学校';
+  }
+
+  scrollTop(){ try{ window.scrollTo(0,0); }catch(e){} }
+
+  go(screen){ this.setState({ screen }); this.scrollTop(); }
+  openDetail(id){ this.setState({ selectedId:id, screen:'detail' }); this.scrollTop(); }
+
+  toggleFav(id){
+    this.setState(s=>{
+      const has=s.favorites.includes(id);
+      return { favorites: has? s.favorites.filter(x=>x!==id) : [...s.favorites,id] };
+    });
+  }
+
+  toggleDate(id){
+    this.setState(s=>{
+      const has=s.pickedDates.includes(id);
+      return { pickedDates: has? s.pickedDates.filter(x=>x!==id) : [...s.pickedDates,id] };
+    });
+  }
+
+  submitSearch(e){
+    if(e&&e.preventDefault) e.preventDefault();
+    const q=(this.state.query||'').trim();
+    this.setState({ theme: q||'"働く"ってどういうこと？', screen:'results' });
+    this.scrollTop();
+  }
+
+  pickChip(label){
+    this.setState({ theme:label, query:label, screen:'results' });
+    this.scrollTop();
+  }
+
+  goRequest(){
+    const c=this.companies.find(x=>x.id===this.state.selectedId)||this.companies[0];
+    const draft=this.state.draft||this.buildDraft(c);
+    this.setState({ draft, screen:'request' });
+    this.scrollTop();
+  }
+
+  sendRequest(){
+    this.setState({ screen:'sent', sent:true });
+    this.scrollTop();
+  }
+
+  renderVals(){
+    const s=this.state;
+    const sc=s.screen;
+    const sel=this.companies.find(x=>x.id===s.selectedId)||this.companies[0];
+    const isFav=s.favorites.includes(sel.id);
+
+    const results=this.companies.map(c=>({
+      ...c,
+      fitPct:c.fit+'%',
+      fitWord:this.fitWord(c.fit),
+      fitAria:'テーマとの適合度 '+c.fit+'パーセント、'+this.fitWord(c.fit),
+      open:()=>this.openDetail(c.id),
+    }));
+
+    const chips=this.allChips.map(ch=>({ ...ch, pick:()=>this.pickChip(ch.label) }));
+
+    const dates=this.dateOptions.map(d=>{
+      const on=s.pickedDates.includes(d.id);
+      return {
+        ...d,
+        toggle:()=>this.toggleDate(d.id),
+        selStr: on?'true':'false',
+        check: on?'✓':'',
+        bg: on?'#EAF3FB':'#FAF8F3',
+        border: on?'#0B5FB0':'#C9C0AF',
+        boxBg: on?'#0B5FB0':'#fff',
+        boxBorder: on?'#0B5FB0':'#9A9180',
+      };
+    });
+
+    let history=this.baseHistory;
+    if(s.sent){
+      history=[{ id:'new', name:sel.name, theme:s.theme, date:this.today(), status:'お返事まち', note:'問い合わせを送信しました。お返事を待っています。', kind:'pending' }, ...this.baseHistory];
+    }
+    history=history.map(h=>({
+      ...h,
+      statusBg: h.kind==='pending'?'#FBEAD2':'#E4F1ED',
+      statusFg: h.kind==='pending'?'#7A4D08':'#256355',
+      statusIcon: h.kind==='pending'?'●':'✓',
+    }));
+
+    const selView={
+      ...sel,
+      fitPct:sel.fit+'%',
+      fitWord:this.fitWord(sel.fit),
+      fitAria:'テーマとの適合度 '+sel.fit+'パーセント、'+this.fitWord(sel.fit),
+      themesText: sel.themes.join('　/　'),
+      favStr: isFav?'true':'false',
+    };
+
+    const appActive = sc!=='history';
+
+    return {
+      // flags
+      showChrome: sc!=='login',
+      showLogin: sc==='login',
+      showHome: sc==='home',
+      showResults: sc==='results',
+      showDetail: sc==='detail',
+      showRequest: sc==='request',
+      showSent: sc==='sent',
+      showHistory: sc==='history',
+
+      // nav styling
+      homeBg: appActive?'#EAF3FB':'transparent',
+      homeFg: appActive?'#0B5FB0':'#3D4658',
+      histBg: sc==='history'?'#EAF3FB':'transparent',
+      histFg: sc==='history'?'#0B5FB0':'#3D4658',
+
+      // data
+      chips,
+      results,
+      resultCount: results.length,
+      currentTheme: s.theme,
+      sel: selView,
+      dates,
+      history,
+      query: s.query,
+      draft: s.draft,
+      today: this.today(),
+
+      // favorite button
+      favBg: isFav?'#FBEAD2':'#fff',
+      favBorder: isFav?'#E8911C':'#C9C0AF',
+      favFg: isFav?'#7A4D08':'#1A2233',
+      favStroke: isFav?'#B9720E':'#5E6675',
+      favIconFill: isFav?'#E8911C':'none',
+      favLabel: isFav?'お気に入り済み':'お気に入りに入れる',
+
+      // handlers
+      goHome:()=>this.go('home'),
+      goHistory:()=>this.go('history'),
+      goResults:()=>this.go('results'),
+      goDetail:()=>this.go('detail'),
+      goRequest:()=>this.goRequest(),
+      sendRequest:()=>this.sendRequest(),
+      submitSearch:(e)=>this.submitSearch(e),
+      onQuery:(e)=>this.setState({ query:e.target.value }),
+      onDraft:(e)=>this.setState({ draft:e.target.value }),
+      toggleFav:()=>this.toggleFav(sel.id),
+    };
+  }
+}
+</script>
+</body>
+</html>
